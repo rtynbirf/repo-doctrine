@@ -7,7 +7,7 @@ actions/github-script@3a2844b7 (SHA есть, тега v9.0.0 не соотве�
 codeql-action@33d7b85 (вообще 404). Находка сделана РУЧНЫМ сканом 35 пар
 (action, ref) по 96 workflow 41 репы. Дозор делает то же — машиной, еженедельно.
 
-Три класса вердикта по каждому uses:
+Классы вердикта по каждому uses:
   канон        — 40-hex SHA существует в апстриме;
   ЛЕВЫЙ ПИН    — 40-hex, но GET commits/{sha} = 404 (SHA не существует);
   НЕСООТВЕТСТВИЕ — SHA с теговым комментарием #vX.Y.Z, но тег в апстриме
@@ -21,6 +21,16 @@ issue в repo-doctrine. Ритм без шума: 0 проблем = комми�
 Токен: секрет W3_PAT (охват 41 репо) или github.token — тогда видны только
 публичные репы (приватные выпадут из сверки — дозор честно напишет об этом).
 
+2026-11-30 · Z.ai-аудитор, вердикт «Проверка претензий коллеги» п.6.3: найдена и
+снята слепота дозора. С рождения (09.11) список workflow собирался прямым GET
+git/trees/{ветка} БЕЗ ?recursive=1 — API отвечает только верхним уровнем, где
+лежит каталог .github, а не файлы .github/workflows/*. Дозор «сверял» ноль
+файлов: «0 каноничны, 0 проблемных, реп 86», прогоны 21.11 и 28.11 горели
+зелёным при нулевой сверке (заявление ≠ механизм, ошибка №7 в самой машине).
+Чинится обходом поддеревьев по SHA: топ-дерево → .github → workflows;
+recursive=1 не используется — на больших репо (сотни тысяч файлов) ответ
+усекается и файлы теряются молча.
+
 Офлайн-проверка парсера без API:
   python3 scripts/pin_drift_watch.py --selftest
 """
@@ -31,6 +41,8 @@ import json
 import os
 import re
 import sys
+import urllib.error
+import urllib.parse
 import urllib.request
 
 API = "https://api.github.com"
@@ -54,8 +66,11 @@ def api_get(path, token):
 
 
 def raw_get(owner, repo, branch, path, token):
-    """Файл через raw.githubusercontent.com — не тратит квоту api.github.com."""
-    url = "https://raw.githubusercontent.com/%s/%s/%s/%s" % (owner, repo, branch, path)
+    """Файл через raw.githubusercontent.com — не тратит квоту api.github.com.
+    2026-11-30: имя файла workflow может быть не-ASCII — без quote() URL падает
+    UnicodeEncodeError и дозор умирает посреди сверки."""
+    url = "https://raw.githubusercontent.com/%s/%s/%s/%s" % (
+        owner, repo, urllib.parse.quote(branch, safe=""), urllib.parse.quote(path))
     req = urllib.request.Request(url)
     req.add_header("Authorization", "Bearer %s" % token)
     try:
@@ -104,7 +119,7 @@ def check_ref(repo_full, ref, tag, token, cache):
         cache[key] = "левый (HTTP %s)" % code
         return cache[key]
     if tag and tag.startswith("v"):
-        tdata, _ = api_get("/repos/%s/git/ref/tags/%s" % (repo_full, tag), token)
+        tdata, _ = api_get("/repos/%s/git/ref/tags/%s" % (repo_full, urllib.parse.quote(tag, safe="")), token)
         if tdata is None:
             cache[key] = "канон (тега %s в апстриме нет)" % tag
             return cache[key]
@@ -120,6 +135,32 @@ def check_ref(repo_full, ref, tag, token, cache):
     return cache[key]
 
 
+def list_workflows(full, branch, token):
+    """Пути .github/workflows/*.y(a)ml дефолтной ветки: топ-дерево → поддерево .github → поддерево workflows."""
+    top, code = api_get("/repos/%s/git/trees/%s" % (full, branch), token)
+    if top is None:
+        return [], "дерево недоступно (HTTP %s)" % code
+    dirs = {t["path"]: t for t in top.get("tree", []) if t.get("type") == "tree"}
+    gh = dirs.get(".github")
+    if gh is None:
+        return [], ""  # CI в репе нет — это не проблема пинов
+    sub, code = api_get("/repos/%s/git/trees/%s" % (full, gh["sha"]), token)
+    if sub is None:
+        return [], "дерево .github недоступно (HTTP %s)" % code
+    subdirs = {t["path"]: t for t in sub.get("tree", []) if t.get("type") == "tree"}
+    wfdir = subdirs.get("workflows")
+    if wfdir is None:
+        return [], ""
+    wf_tree, code = api_get("/repos/%s/git/trees/%s" % (full, wfdir["sha"]), token)
+    if wf_tree is None:
+        return [], "дерево workflows недоступно (HTTP %s)" % code
+    if wf_tree.get("truncated"):
+        return [], "дерево workflows усечено API — файлы могли потеряться"
+    wf = [t["path"] for t in wf_tree.get("tree", [])
+          if t.get("type") == "blob" and t["path"].endswith((".yml", ".yaml"))]
+    return [".github/workflows/" + p for p in sorted(wf)], ""
+
+
 def run(owner, token, apply_issue):
     repos, note = list_repos(owner, token)
     cache = {}
@@ -127,12 +168,10 @@ def run(owner, token, apply_issue):
     for repo in sorted(repos, key=lambda r: r["name"]):
         full = repo["full_name"]
         branch = repo["default_branch"]
-        tree, code = api_get("/repos/%s/git/trees/%s" % (full, branch), token)
-        if tree is None:
-            rows.append((full, "-", "-", "дерево недоступно (HTTP %s)" % code))
+        wf, err = list_workflows(full, branch, token)
+        if err:
+            rows.append((full, "-", "-", err))
             continue
-        wf = [t["path"] for t in tree.get("tree", [])
-              if t["path"].startswith(".github/workflows/") and t["path"].endswith((".yml", ".yaml"))]
         for path in sorted(wf):
             text = raw_get(owner, repo["name"], branch, path, token)
             if text is None:
