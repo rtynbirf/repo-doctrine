@@ -1,9 +1,3 @@
-<div align="center">
-
-<a href="https://github.com/rtynbirf/repo-doctrine"><img src="banner.png" width="100%" alt="repo-doctrine — штандарт мастерской в каноне ORNAMENTAL MYTHO-REALISM"></a>
-
-</div>
-
 <!--ФОРЖ:МУЗА:НАЧАЛО-->
 <div align="center">
   <img src="https://cdn.jsdelivr.net/gh/rtynbirf/repo-doctrine@main/repo-muse.svg" width="100%" alt="Муза repo-doctrine: мастерская СТЕЛА ЗАКОНА, кузня ПОЛИМАТ, раунд 12 · REVE=РЕВО" />
@@ -14,13 +8,25 @@
 
 <!--ФОРЖ:ПАСПОРТ:НАЧАЛО-->
 <div align="center">
-  <img src="revo-page.svg" width="100%" alt="РЕВО-паспорт страницы repo-doctrine в каноне ORNAMENTAL MYTHO-REALISM: орнаментальная решётка, медальон-миф, строение файлов, лексикон — по фактическому контенту" />
+  <img src="revo-page.svg" width="100%" alt="РЕВО-паспорт страницы repo-doctrine №50 в каноне ORNAMENTAL MYTHO-REALISM: орнаментальная решётка, медальон-миф, строение файлов, лексикон — по фактическому контенту" />
 </div>
 
 | ФАЙЛОВ | ПАПОК | КОММИТОВ | ОБНОВЛЕНО | РЕЛИЗОВ |
 |---:|---:|---:|---|---:|
-| 128 | 13 | 411 | 2026-11-30 | 1 |
+| 128 | 12 | 412 | 2026-11-30 | 1 |
 <!--ФОРЖ:ПАСПОРТ:КОНЕЦ-->
+
+# repo-doctrine
+
+<div align="center">
+
+<a href="https://github.com/rtynbirf/repo-doctrine"><img src="banner.png" width="100%" alt="repo-doctrine — штандарт мастерской в каноне ORNAMENTAL MYTHO-REALISM"></a>
+
+</div>
+
+
+
+
 
 # repo-doctrine
 
