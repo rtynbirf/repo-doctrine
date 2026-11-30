@@ -199,9 +199,21 @@ def run(owner, token, apply_issue):
             for r in rows:
                 fh.write("- `%s` :: %s :: %s :: %s\n" % r)
     if bad and apply_issue:
+        # 2026-11-30, Z.ai-аудитор: тело issue с сотнями строк таблицы раздувается
+        # за лимит GitHub (65К) → POST падает 422 и append-only issue не заводится
+        # ВООБЩЕ (первый живой прогон 30.11: 853 проблемных, «issue не создан (422)»).
+        # В issue идут первые 200 строк + ссылка на полный список в job summary.
+        run_url = ""
+        if os.environ.get("GITHUB_RUN_ID"):
+            run_url = "https://github.com/%s/actions/runs/%s" % (
+                os.environ.get("GITHUB_REPOSITORY", ""), os.environ["GITHUB_RUN_ID"])
         body = "**T24 · пин-дозор: найдены проблемные пины**\n\n%s\n\n| репа | файл | пин | вердикт |\n|---|---|---|---|\n" % summary
-        for r in rows:
+        for r in rows[:200]:
             body += "| `%s` | `%s` | `%s` | %s |\n" % r
+        if len(rows) > 200:
+            body += "\n*…ещё %d строк не влезло в issue (лимит 65К)" % (len(rows) - 200)
+            body += " — полный список в job summary%s.*\n" % (
+                " прогона: %s" % run_url if run_url else "")
         body += "\n*(append-only сводка по repo-doctrine#33; чинится перепином на канон SHA, не молчаливым удалением)*\n"
         req = urllib.request.Request(API + "/repos/%s/repo-doctrine/issues" % owner,
                                      json.dumps({
