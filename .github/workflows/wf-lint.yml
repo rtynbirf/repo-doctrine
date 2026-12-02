@@ -19,7 +19,7 @@ name: wf-lint — zizmor-храповик гигиены воркфлоу
 
 on:
   schedule:
-    - cron: '37 4 * * 1'   # понедельник, врозь от часовых волны ×8 (07:00) и pr-target-guard (03:21)
+    - cron: '30 6 * * 1'   # понедельник, врозь от часовых волны ×8 (07:00) и pr-target-guard (03:21)
   workflow_dispatch: {}
 
 permissions:

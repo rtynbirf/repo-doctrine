@@ -20,7 +20,7 @@ name: pin-drift-watch
 
 on:
   schedule:
-    - cron: '37 3 * * 6'
+    - cron: "50 5 * * 6"
   workflow_dispatch:
     inputs:
       apply_issue:

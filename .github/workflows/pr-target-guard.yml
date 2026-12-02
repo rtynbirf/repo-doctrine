@@ -12,7 +12,7 @@ name: pr-target-guard — brownout-гард аккаунта
 
 on:
   schedule:
-    - cron: '21 3 2,16 * *'   # 2-е и 16-е числа — против дат принуждения
+    - cron: '39 5 2,16 * *'   # 2-е и 16-е числа — против дат принуждения
   workflow_dispatch: {}
 
 permissions:

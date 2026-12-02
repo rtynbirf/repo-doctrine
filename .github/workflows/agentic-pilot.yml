@@ -4,7 +4,7 @@ name: agentic-pilot — Markdown→Actions
 
 on:
   schedule:
-    - cron: '37 4 * * 1'   # понедельник
+    - cron: '27 6 * * 1'   # понедельник
   workflow_dispatch: {}
 
 permissions:
