@@ -114,11 +114,27 @@ def check_ref(repo_full, ref, tag, token, cache):
     if not HEX40_RE.match(ref):
         cache[key] = "не-канон"
         return cache[key]
+    # МГ-05 (2026-12-03): транзиентный 404/403 не имеет права звать пин «левым» —
+    # вердикт «левый» только после подтверждения вторым концпоинтом; иначе
+    # «ПЕРЕПРОВЕРИТЬ (HTTP N)» — честный fail-closed красный без ложного клейма.
     data, code = api_get("/repos/%s/commits/%s" % (repo_full, ref), token)
     if data is None:
-        cache[key] = "левый (HTTP %s)" % code
-        return cache[key]
+        import time as _t
+        for _ in range(2):  # ретрай на транзиент (МГ-02: кэш-призраки, МГ-05)
+            _t.sleep(3)
+            data, code = api_get("/repos/%s/commits/%s" % (repo_full, ref), token)
+            if data is not None:
+                break
+    if data is None:
+        gdata, gcode = api_get("/repos/%s/git/commits/%s" % (repo_full, ref), token)
+        if gdata is not None:
+            data, code = {"sha": ref}, 200
+        else:
+            cache[key] = "ПЕРЕПРОВЕРИТЬ (HTTP %s, вторая проба HTTP %s)" % (code, gcode)
+            return cache[key]
     if tag and tag.startswith("v"):
+        # МГ-06 (2026-12-03): мажор-теги (v4/v7) движутся — пин, отставший от
+        # мажор-тега, это и есть пининг, не дрифт; сверяем точную версию vN.Y.Z.
         tdata, _ = api_get("/repos/%s/git/ref/tags/%s" % (repo_full, urllib.parse.quote(tag, safe="")), token)
         if tdata is None:
             cache[key] = "канон (тега %s в апстриме нет)" % tag
@@ -129,7 +145,11 @@ def check_ref(repo_full, ref, tag, token, cache):
             td, tc = api_get("/repos/%s/git/tags/%s" % (repo_full, sha), token)
             sha = td["object"]["sha"] if td else sha
         if sha != ref:
-            cache[key] = "НЕСООТВЕТСТВИЕ (%s -> %s, пин %s)" % (tag, sha[:12], ref[:12])
+            import re as _re
+            if _re.match(r"^v\d+$", tag):  # мажор-тег движется — пин прав, не дрифт
+                cache[key] = "канон (мажор-тег %s двинулся: пин остался)" % tag
+            else:  # точная версия vN.Y.Z расходится с пином — настоящий дрифт
+                cache[key] = "НЕСООТВЕТСТВИЕ (%s -> %s, пин %s)" % (tag, sha[:12], ref[:12])
             return cache[key]
     cache[key] = "канон"
     return cache[key]
@@ -182,7 +202,7 @@ def run(owner, token, apply_issue):
                     rows.append((full, path, action_repo, "без рефса"))
                     continue
                 verdict = check_ref(action_repo, ref, tag, token, cache)
-                if verdict == "канон":
+                if verdict.startswith("канон"):  # «канон» и «канон (мажор-тег двинулся)»
                     canon += 1
                 else:
                     rows.append((full, path, "%s@%s" % (action_repo, ref[:12]), verdict))
