@@ -17,9 +17,9 @@ HEADER = [
     HEADER_MARK + " — файл генерится машиной, правка руками = красный гейта manifest-freshness.",
     "# Пересборка: make manifest. Гейт: make manifest-check (%s)." % REF,
     "# Алгоритм: sha256, формат строки: <sha256>  <путь>, сортировка по пути (кодепоинтная).",
-    "# Живые файлы (ведутся машинами, в заморозку не входят): MANIFEST_SHA256.txt, PULSE.md, mutations.yaml, demo-badge.md, revo_autopilot.py, revo_obhod.py, banner.png",
+    "# Живые файлы (ведутся машинами, в заморозку не входят): MANIFEST_SHA256.txt, PULSE.md, mutations.yaml, demo-badge.md, revo_autopilot.py, revo_obhod.py, banner.png, dm/state.json, dm/ledger.jsonl",
 ]
-LIVING_FILES = ("MANIFEST_SHA256.txt", "PULSE.md", "mutations.yaml", "demo-badge.md", "revo_autopilot.py", "revo_obhod.py", "banner.png")  # + баннер музы-машины и правило-машины РЕВО — живые  # + машина правил РЕВО (деплой «правило v2») — живые, в заморозку не входят
+LIVING_FILES = ("MANIFEST_SHA256.txt", "PULSE.md", "mutations.yaml", "demo-badge.md", "revo_autopilot.py", "revo_obhod.py", "banner.png", "dm/state.json", "dm/ledger.jsonl")  # + баннер музы-машины и правило-машины РЕВО — живые  # + машина правил РЕВО (деплой «правило v2») — живые, в заморозку не входят
 SKIP_DIRS = (".git",)
 
 
