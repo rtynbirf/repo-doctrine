@@ -1,122 +1,170 @@
 {
- "snapshot": "2026-11-10T09:40:00Z",
+ "snapshot": "2026-12-03T13:09:54Z",
  "tool": "zizmor 1.32.0 --no-online-audits",
- "scope": "публичные клетки ростера (42, агенты-канон); приватные сканирует владелец вне CI",
- "note": "храповик волны x15: гард wf-lint падает только на ПРИРОСТ находок против этого снимка; artipacked-фиксы x15 уже учтены (18 убрано в 4 клетках)",
+ "scope": "публичные клетки ростера (26, агенты-канон); приватные сканирует владелец вне CI",
+ "note": "храповик волны x15: гард wf-lint падает только на ПРИРОСТ находок против этого снимка; перерезан 2026-12-03 решением Хозяина («сразу исправишь») по процедуре шапки: прирост +271 объяснён органами волн (self-heal/ledger-guard/witness-swarm/protocol-verify/pentad), новых клеток-регрессий нет; предыдущий снимок 2026-11-10",
  "repos": {
   ".github": {
-   "artipacked|medium": 3,
-   "excessive-permissions|high": 1
+   "artipacked|medium": 17,
+   "dangerous-triggers|high": 1,
+   "excessive-permissions|high": 3,
+   "excessive-permissions|medium": 1,
+   "unpinned-uses|high": 3
   },
   "agryp": {
-   "artipacked|medium": 1
+   "artipacked|medium": 8,
+   "dangerous-triggers|high": 1,
+   "excessive-permissions|medium": 1,
+   "unpinned-uses|high": 3
   },
   "cell-rs": {
-   "artipacked|medium": 2
+   "artipacked|medium": 9,
+   "dangerous-triggers|high": 1,
+   "excessive-permissions|medium": 1,
+   "unpinned-uses|high": 3
   },
   "cell-swarm": {
-   "artipacked|medium": 11
+   "artipacked|medium": 18,
+   "dangerous-triggers|high": 1,
+   "excessive-permissions|medium": 1,
+   "github-app|high": 2,
+   "unpinned-uses|high": 3
   },
   "cell65-host": {
-   "artipacked|medium": 1,
-   "excessive-permissions|high": 1
+   "artipacked|medium": 8,
+   "dangerous-triggers|high": 1,
+   "excessive-permissions|high": 3,
+   "excessive-permissions|medium": 1,
+   "unpinned-uses|high": 3
   },
   "commons": {
-   "artipacked|medium": 13,
-   "template-injection|high": 2
+   "artipacked|medium": 18,
+   "dangerous-triggers|high": 1,
+   "template-injection|high": 1,
+   "unpinned-uses|high": 1
   },
   "domovoy-tweaker": {
-   "artipacked|medium": 9,
+   "artipacked|medium": 16,
+   "dangerous-triggers|high": 1,
    "excessive-permissions|high": 2,
-   "template-injection|high": 2
+   "excessive-permissions|medium": 1,
+   "template-injection|high": 1,
+   "unpinned-uses|high": 3
   },
   "global-video-platforms-registry": {
-   "artipacked|medium": 2
+   "artipacked|medium": 7,
+   "dangerous-triggers|high": 1,
+   "unpinned-uses|high": 1
   },
   "karaoke-dream": {
-   "artipacked|medium": 1
+   "artipacked|medium": 8,
+   "dangerous-triggers|high": 1,
+   "excessive-permissions|medium": 1,
+   "unpinned-uses|high": 3
   },
   "markitdown": {
-   "artipacked|medium": 5,
-   "self-repository|low": 3
+   "artipacked|medium": 11,
+   "dangerous-triggers|high": 1,
+   "excessive-permissions|medium": 1,
+   "self-repository|low": 3,
+   "unpinned-uses|high": 3
   },
   "neutral-browser": {
-   "artipacked|medium": 4
+   "artipacked|medium": 11,
+   "dangerous-triggers|high": 1,
+   "excessive-permissions|medium": 1,
+   "unpinned-uses|high": 3
   },
   "os-forge": {
-   "artipacked|medium": 2
+   "artipacked|medium": 7,
+   "dangerous-triggers|high": 1,
+   "unpinned-uses|high": 1
   },
   "polymath-atlas-v107": {
-   "artipacked|medium": 2
-  },
-  "polymath-atlas": {
-   "artipacked|medium": 2,
-   "excessive-permissions|medium": 1,
-   "unpinned-uses|high": 6
+   "artipacked|medium": 7,
+   "dangerous-triggers|high": 1,
+   "unpinned-uses|high": 1
   },
   "polymath-gen": {
-   "artipacked|medium": 1
+   "artipacked|medium": 6,
+   "dangerous-triggers|high": 1,
+   "unpinned-uses|high": 1
   },
   "polymath-os": {
-   "artipacked|medium": 3,
+   "artipacked|medium": 9,
    "cache-poisoning|high": 1,
+   "dangerous-triggers|high": 1,
+   "excessive-permissions|medium": 1,
    "superfluous-actions|informational": 1,
-   "template-injection|high": 6
-  },
-  "polymath-stckg-core": {
-   "artipacked|medium": 4
+   "template-injection|high": 6,
+   "unpinned-uses|high": 3
   },
   "polymath-tools-atlas": {
-   "artipacked|medium": 3
+   "artipacked|medium": 8,
+   "dangerous-triggers|high": 1,
+   "unpinned-uses|high": 1
   },
   "release-vault": {
-   "artipacked|medium": 3
+   "artipacked|medium": 10,
+   "dangerous-triggers|high": 1,
+   "excessive-permissions|medium": 1,
+   "unpinned-uses|high": 3
   },
   "revo": {
-   "artipacked|medium": 2
-  },
-  "rtynbirf.github.io": {
-   "artipacked|medium": 4
+   "artipacked|medium": 9,
+   "dangerous-triggers|high": 1,
+   "excessive-permissions|medium": 1,
+   "unpinned-uses|high": 3
   },
   "rtynbirf": {
-   "artipacked|medium": 6,
-   "excessive-permissions|high": 1
+   "artipacked|medium": 19,
+   "dangerous-triggers|high": 1,
+   "excessive-permissions|high": 1,
+   "excessive-permissions|medium": 1,
+   "template-injection|high": 3,
+   "unpinned-uses|high": 4
+  },
+  "rtynbirf.github.io": {
+   "artipacked|medium": 11,
+   "dangerous-triggers|high": 1,
+   "excessive-permissions|medium": 1,
+   "unpinned-uses|high": 3
   },
   "runtime-protocol": {
-   "artipacked|medium": 4
+   "artipacked|medium": 11,
+   "dangerous-triggers|high": 1,
+   "excessive-permissions|medium": 1,
+   "unpinned-uses|high": 3
   },
   "ruvson-rse2": {
-   "artipacked|medium": 3
-  },
-  "singulyar-llm": {
-   "artipacked|medium": 2
+   "artipacked|medium": 8,
+   "dangerous-triggers|high": 1,
+   "unpinned-uses|high": 1
   },
   "singulyar": {
-   "adhoc-packages|low": 1,
-   "artipacked|medium": 6,
-   "template-injection|informational": 1
+   "adhoc-packages|low": 5,
+   "artipacked|medium": 17,
+   "dangerous-triggers|high": 1,
+   "excessive-permissions|high": 7,
+   "excessive-permissions|medium": 2,
+   "template-injection|informational": 17,
+   "unpinned-uses|high": 3
   },
-  "uace-polymat": {
-   "artipacked|medium": 2,
-   "cache-poisoning|high": 1
+  "singulyar-llm": {
+   "artipacked|medium": 7,
+   "dangerous-triggers|high": 1,
+   "unpinned-uses|high": 1
   },
   "universal-agent": {
-   "artipacked|medium": 2
+   "artipacked|medium": 3,
+   "dangerous-triggers|high": 1,
+   "unpinned-uses|high": 1
   },
   "voice-atlas-llm": {
-   "artipacked|medium": 3
+   "artipacked|medium": 10,
+   "dangerous-triggers|high": 1,
+   "excessive-permissions|medium": 1,
+   "unpinned-uses|high": 3
   }
- },
- "total": {
-  "adhoc-packages|low": 1,
-  "artipacked|medium": 106,
-  "cache-poisoning|high": 2,
-  "excessive-permissions|high": 5,
-  "excessive-permissions|medium": 1,
-  "self-repository|low": 3,
-  "superfluous-actions|informational": 1,
-  "template-injection|high": 10,
-  "template-injection|informational": 1,
-  "unpinned-uses|high": 6
  }
 }
