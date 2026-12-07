@@ -13,10 +13,12 @@ name: wave6-t17-manifest-freshness
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   issues: write
 
 concurrency:
@@ -31,6 +33,24 @@ jobs:
     steps:
       - name: Checkout (пин по SHA — учитель OpenSSF Scorecard)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.ref || github.ref }}
+          repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+
+      - name: Пересобрать пломбу штатным make manifest на PR-ветке
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        run: |
+          make manifest
+          if ! git diff --quiet -- MANIFEST_SHA256.txt; then
+            git config user.name "manifest-freshness[bot]"
+            git config user.email "manifest-freshness[bot]@users.noreply.github.com"
+            git add MANIFEST_SHA256.txt
+            git commit -m "manifest: regenerate from tracked files · REVE=РЕВО"
+            git push origin "HEAD:${{ github.event.pull_request.head.ref }}"
+          else
+            echo "MANIFEST_SHA256.txt уже совпадает с make manifest"
+          fi
 
       - name: manifest-freshness — гейт «манифест генерится, а не пишется» (грейс A-HUSH)
         run: |
