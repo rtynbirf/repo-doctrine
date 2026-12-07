@@ -13,6 +13,8 @@ name: wave6-t17-manifest-freshness
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
