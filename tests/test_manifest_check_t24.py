@@ -54,6 +54,30 @@ class T24DryRunTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             t24.inspect("owner/repo", "0123456789ab", "v4", "token", lambda *a, **k: None)
 
+    def test_bounded_batch_reports_match_mismatch_and_unverified(self):
+        full = "915412ff23e8b7659517e607487dbeae018f2934"
+        other = "f28e40c7f34bde8b3046d885e986cb6290c5673b"
+        responses = [
+            {"sha": full}, {"object": {"type": "commit", "sha": full}},
+            {"sha": "3a2844b7e9c422d3c10d287c895573f7108da1b3"},
+            {"object": {"type": "commit", "sha": other}},
+        ]
+        def opener(request, timeout=20):
+            return Response(responses.pop(0))
+        result = t24.inspect_many([
+            {"repo": "github/codeql-action", "ref": "915412ff23e8", "tag": "v4.39.5"},
+            {"repo": "actions/github-script", "ref": "3a2844b7e9c4", "tag": "v7.1.0"},
+            {"repo": "owner/repo", "ref": "bad", "tag": "v1.2.3"},
+        ], "token", opener=opener)
+        self.assertEqual(result["checked"], 3)
+        self.assertEqual(result["counts"]["RESOLVED_AND_TAG_MATCH"], 1)
+        self.assertEqual(result["counts"]["RESOLVED_BUT_TAG_MISMATCH"], 1)
+        self.assertEqual(result["counts"]["UNVERIFIED"], 1)
+
+    def test_batch_is_bounded_and_rejects_oversize(self):
+        with self.assertRaises(ValueError):
+            t24.inspect_many([], "token", max_items=-1)
+
     def test_rejects_non_sha_ref(self):
         with self.assertRaises(ValueError):
             t24.inspect("owner/repo", "main", "v1.2.3", "token", lambda *a, **k: None)
