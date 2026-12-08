@@ -1,4 +1,4 @@
-## Живой срез 2026-12-08 (проверено по GitHub API; main 27452bf8a69f)
+## Живой срез 2026-12-08 (проверено по GitHub API; main 5911b36a9f36)
 
 ### Открытые issues
 - [#77 · ALARM: манифест отстал](https://github.com/rtynbirf/repo-doctrine/issues/77) — текущий красный T17; причина локализована: push-gate запускает только check, а автопилот правит manifest вручную через sed.
