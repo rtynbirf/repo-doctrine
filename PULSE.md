@@ -50,3 +50,10 @@ TODO/FIXME: 20 → 31 строк (+11). Причина роста — см. св
 ```json
 {"pulse_version": 2, "score": 100, "hygiene": 9, "fresh_days": 0, "debt": 31, "commits": 549, "files": 143, "branch": "main"}
 ```
+
+
+## T17 manifest producer repair · 2026-12-08
+- PR: https://github.com/rtynbirf/repo-doctrine/pull/78
+- `wave6-t17-manifest-freshness` run `47955851317` on head `eb2888ce217b4cac2b69783d2435f51271a380ab`: SUCCESS; canonical `make manifest`, `make manifest-check`, manifest tests and disarm all completed.
+- The workflow produced manifest-only commit `668d7c7c3401433a24f1e4f7303e80545a810295`; `PULSE.md` is an excluded living file, so this status note does not invalidate the generated manifest.
+- Current branch head is checked separately; do not mark PR merged or alarm #77 resolved until required checks on the latest head and the post-merge push-run are green.
