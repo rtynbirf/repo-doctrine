@@ -61,6 +61,7 @@ class T24DryRunTests(unittest.TestCase):
             {"sha": full}, {"object": {"type": "commit", "sha": full}},
             {"sha": "3a2844b7e9c422d3c10d287c895573f7108da1b3"},
             {"object": {"type": "commit", "sha": other}},
+            {"sha": full},
         ]
         def opener(request, timeout=20):
             return Response(responses.pop(0))
@@ -68,11 +69,13 @@ class T24DryRunTests(unittest.TestCase):
             {"repo": "github/codeql-action", "ref": "915412ff23e8", "tag": "v4.39.5"},
             {"repo": "actions/github-script", "ref": "3a2844b7e9c4", "tag": "v7.1.0"},
             {"repo": "owner/repo", "ref": "bad", "tag": "v1.2.3"},
+            {"repo": "github/codeql-action", "ref": "915412ff23e8"},
         ], "token", opener=opener)
-        self.assertEqual(result["checked"], 3)
+        self.assertEqual(result["checked"], 4)
         self.assertEqual(result["counts"]["RESOLVED_AND_TAG_MATCH"], 1)
         self.assertEqual(result["counts"]["RESOLVED_BUT_TAG_MISMATCH"], 1)
         self.assertEqual(result["counts"]["UNVERIFIED"], 1)
+        self.assertEqual(result["counts"]["RESOLVED_COMMIT_NO_TAG"], 1)
 
     def test_batch_is_bounded_and_rejects_oversize(self):
         with self.assertRaises(ValueError):
