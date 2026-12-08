@@ -35,4 +35,8 @@ Main на входе: 5911b36a9f367a47fab7897209147f4cc3eafd99. PR #76 merged (m
 - #75: закрывать только после P0 manifest repair, обновлённого roadmap/handoff, актуального зелёного CI и подтверждённого push-run.
 
 ## Acceptance record
-На этой передаче PR ещё не создан. Точный PR/head/run ID добавляется после фактического создания и проверки.
+- PR: https://github.com/rtynbirf/repo-doctrine/pull/78
+- Исходный head: `db34d70873569c5bf3a85186a7a6f07dffca3137`.
+- `wave6-t17-manifest-freshness` run `47955646265`: SUCCESS; штатный `make manifest`, `make manifest-check`, тесты и disarm завершились успешно.
+- Workflow добавил generated-manifest commit `4f95cdc6cd34df8c4cc1e751a65b2ca78ac96a29`. Новый head после этого bot commit получил `action_required` на повторных workflow; будет создан обычный status-only commit (PULSE исключён из manifest) для повторной проверки именно актуального head.
+- PR не считаю принятым до актуальных checks и post-merge push-run.
