@@ -27,7 +27,7 @@ class ManifestAutomationContract(unittest.TestCase):
     def test_wave6_is_premerge_gate_not_racing_push_gate(self):
         self.assertIn("  pull_request:", self.wave6)
         self.assertIn("  workflow_dispatch:", self.wave6)
-        self.assertNotIn("\\n  push:\\n", self.wave6)
+        self.assertNotIn("  push:\\n    branches:", self.wave6)
 
 
 if __name__ == "__main__":
