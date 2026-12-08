@@ -65,6 +65,9 @@ jobs:
       - name: Тесты манифеста — храповик, тесты только добавляются
         run: python3 -m unittest discover -s tests -p "test_manifest_check*.py" -v
 
+      - name: T24 dry-run resolver regression tests
+        run: python3 -m unittest discover -s tests -p "test_t24_pin_dry_run.py" -v
+
       - name: Разоружение (манифест свеж — страж молчит и снова вооружён)
         if: success()
         env:
