@@ -11,8 +11,8 @@
 name: wave6-t17-manifest-freshness
 
 on:
-  push:
-    branches: [main]
+  # Push-time regeneration/check runs inside revo-obhod.yml after autopilot mutations.
+  # This workflow is the pre-merge PR gate plus explicit manual audit.
   pull_request:
     branches: [main]
   workflow_dispatch:
