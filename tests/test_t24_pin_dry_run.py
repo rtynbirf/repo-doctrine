@@ -59,5 +59,31 @@ class T24DryRunTests(unittest.TestCase):
             t24.inspect("owner/repo", "main", "v1.2.3", "token", lambda *a, **k: None)
 
 
+    def test_batch_supports_tagged_and_commit_only_records(self):
+        full = "915412ff23e8b7659517e607487dbeae018f2934"
+        other = "3a2844b7e9c422d3c10d287c895573f7108da1b3"
+        responses = [
+            {"sha": full},
+            {"object": {"type": "commit", "sha": full}},
+            {"sha": other},
+        ]
+        def opener(request, timeout=20):
+            return Response(responses.pop(0))
+        result = t24.inspect_many([
+            {"repo": "github/codeql-action", "ref": "915412ff23e8", "tag": "v4.39.5"},
+            {"repo": "actions/github-script", "ref": "3a2844b7e9c4"},
+        ], "token", opener=opener)
+        self.assertEqual(result["checked"], 2)
+        self.assertEqual(result["counts"]["RESOLVED_AND_TAG_MATCH"], 1)
+        self.assertEqual(result["counts"]["RESOLVED_COMMIT_NO_TAG"], 1)
+        self.assertEqual(result["results"][1]["tag_check"], "NOT_PROVIDED")
+
+    def test_batch_keeps_malformed_record_unverified(self):
+        result = t24.inspect_many([{"repo": "owner/repo"}], "token",
+                                  opener=lambda *a, **k: self.fail("API must not be called"))
+        self.assertEqual(result["counts"]["UNVERIFIED"], 1)
+        self.assertEqual(result["results"][0]["index"], 0)
+
+
 if __name__ == "__main__":
     unittest.main()
