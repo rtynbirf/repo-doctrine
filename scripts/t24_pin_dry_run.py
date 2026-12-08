@@ -75,11 +75,39 @@ def inspect(repo, ref, tag, token, opener=urllib.request.urlopen):
     }
 
 
+
+def inspect_many(items, token, *, max_items=250, opener=urllib.request.urlopen):
+    """Run a bounded, sequential, read-only audit over explicit JSON records."""
+    if not isinstance(items, list):
+        raise ValueError("batch input must be a JSON array")
+    if len(items) > max_items:
+        raise ValueError("batch exceeds max_items=%d" % max_items)
+    results = []
+    for index, item in enumerate(items):
+        if not isinstance(item, dict) or set(item) != {"repo", "ref", "tag"}:
+            results.append({"index": index, "verdict": "UNVERIFIED",
+                            "error": "each item must contain exactly repo, ref, tag"})
+            continue
+        try:
+            result = inspect(item["repo"], item["ref"], item["tag"], token, opener)
+            results.append({"index": index, **result})
+        except (ApiError, ValueError, TypeError) as exc:
+            results.append({"index": index, "repo": item.get("repo"),
+                            "input_ref": item.get("ref"), "tag": item.get("tag"),
+                            "verdict": "UNVERIFIED", "error": str(exc),
+                            "read_only": True})
+    counts = {name: sum(row["verdict"] == name for row in results)
+              for name in ("RESOLVED_AND_TAG_MATCH", "RESOLVED_BUT_TAG_MISMATCH", "UNVERIFIED")}
+    return {"read_only": True, "checked": len(results), "counts": counts, "results": results}
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--repo", required=True, help="owner/name")
-    parser.add_argument("--ref", required=True, help="7-40 character commit SHA prefix")
-    parser.add_argument("--tag", required=True, help="exact tag, e.g. v4.39.5")
+    parser.add_argument("--repo", help="owner/name (single-object mode)")
+    parser.add_argument("--ref", help="7-40 character commit SHA prefix (single-object mode)")
+    parser.add_argument("--tag", help="exact tag, e.g. v4.39.5 (single-object mode)")
+    parser.add_argument("--input-json", help="read-only batch JSON array of {repo, ref, tag} records")
+    parser.add_argument("--max-items", type=int, default=250)
     parser.add_argument("--token", default=None, help="optional; otherwise GITHUB_TOKEN")
     args = parser.parse_args(argv)
     import os
@@ -88,8 +116,18 @@ def main(argv=None):
         print(json.dumps({"verdict": "UNVERIFIED", "error": "GITHUB_TOKEN is required"}, sort_keys=True))
         return 2
     try:
+        if args.input_json:
+            if any((args.repo, args.ref, args.tag)):
+                raise ValueError("--input-json cannot be combined with --repo/--ref/--tag")
+            with open(args.input_json, "r", encoding="utf-8") as handle:
+                items = json.load(handle)
+            result = inspect_many(items, token, max_items=args.max_items)
+            print(json.dumps(result, sort_keys=True))
+            return 1 if result["counts"]["RESOLVED_BUT_TAG_MISMATCH"] else (2 if result["counts"]["UNVERIFIED"] else 0)
+        if not all((args.repo, args.ref, args.tag)):
+            raise ValueError("single mode requires --repo, --ref and --tag")
         result = inspect(args.repo, args.ref, args.tag, token)
-    except (ApiError, ValueError) as exc:
+    except (ApiError, ValueError, OSError, json.JSONDecodeError) as exc:
         print(json.dumps({"verdict": "UNVERIFIED", "error": str(exc)}, sort_keys=True))
         return 2
     print(json.dumps(result, sort_keys=True))
