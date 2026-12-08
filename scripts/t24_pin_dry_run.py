@@ -11,7 +11,7 @@ import urllib.request
 
 API = "https://api.github.com"
 HEX_PREFIX = re.compile(r"^[0-9a-fA-F]{7,40}$")
-TAG = re.compile(r"^v[0-9]+\.[0-9]+\.[0-9]+(?:[-+][0-9A-Za-z.-]+)?$")
+TAG = re.compile(r"^v[0-9]+\\.[0-9]+\\.[0-9]+(?:[-+][0-9A-Za-z.-]+)?$")
 
 
 class ApiError(Exception):
@@ -75,8 +75,6 @@ def inspect(repo, ref, tag, token, opener=urllib.request.urlopen):
     }
 
 
-
-
 def inspect_commit_only(repo, ref, token, opener=urllib.request.urlopen):
     """Resolve a short SHA without inventing a tag/version association."""
     if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repo):
@@ -105,7 +103,10 @@ def inspect_many(items, token, *, max_items=250, opener=urllib.request.urlopen):
                             "error": "each item must contain repo and ref; tag is optional"})
             continue
         try:
-            result = (inspect(item["repo"], item["ref"], item["tag"], token, opener)\n                      if item.get("tag") else inspect_commit_only(item["repo"], item["ref"], token, opener))
+            if item.get("tag"):
+                result = inspect(item["repo"], item["ref"], item["tag"], token, opener)
+            else:
+                result = inspect_commit_only(item["repo"], item["ref"], token, opener)
             results.append({"index": index, **result})
         except (ApiError, ValueError, TypeError) as exc:
             results.append({"index": index, "repo": item.get("repo"),
