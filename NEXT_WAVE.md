@@ -2,7 +2,7 @@
 
 ## Текущее состояние и цель
 
-Main на входе: 27452bf8a69fee0233959540867e125400f8aad3. PR #76 merged (merge commit 61e6a34204084c2e29ee0906df5b1107cc3beb40), но post-merge push-run 47949610264 открыл #77: wave6 push event пропустил rebuild step (он разрешён только для pull_request), а revo-obhod.yml вручную заменял SHA только для уже существующих строк. Это не покрывает новые/удалённые tracked paths и не является каноническим генератором.
+Main на входе: 5911b36a9f367a47fab7897209147f4cc3eafd99. PR #76 merged (merge commit 61e6a34204084c2e29ee0906df5b1107cc3beb40), но post-merge push-run 47949610264 открыл #77: wave6 push event пропустил rebuild step (он разрешён только для pull_request), а revo-obhod.yml вручную заменял SHA только для уже существующих строк. Это не покрывает новые/удалённые tracked paths и не является каноническим генератором.
 
 **P0 — стабилизировать manifest producer до любого T24-тиража.**
 - В .github/workflows/revo-obhod.yml после git add -A выполнять make manifest, затем make manifest-check, затем git add MANIFEST_SHA256.txt.
