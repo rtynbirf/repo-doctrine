@@ -76,6 +76,22 @@ def inspect(repo, ref, tag, token, opener=urllib.request.urlopen):
 
 
 
+
+def inspect_commit_only(repo, ref, token, opener=urllib.request.urlopen):
+    """Resolve a short SHA without inventing a tag/version association."""
+    if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repo):
+        raise ValueError("repo must be owner/name")
+    if not HEX_PREFIX.fullmatch(ref):
+        raise ValueError("ref must be a 7-40 character hexadecimal SHA prefix")
+    commit = api_get("/repos/%s/commits/%s" % (repo, ref.lower()), token, opener)
+    full_sha = commit.get("sha", "")
+    if not re.fullmatch(r"[0-9a-f]{40}", full_sha) or not full_sha.startswith(ref.lower()):
+        raise ApiError("Commit endpoint did not resolve the requested SHA prefix")
+    return {"repo": repo, "input_ref": ref.lower(), "resolved_commit": full_sha,
+            "verdict": "RESOLVED_COMMIT_NO_TAG", "tag_check": "NOT_PROVIDED",
+            "read_only": True}
+
+
 def inspect_many(items, token, *, max_items=250, opener=urllib.request.urlopen):
     """Run a bounded, sequential, read-only audit over explicit JSON records."""
     if not isinstance(items, list):
@@ -84,12 +100,12 @@ def inspect_many(items, token, *, max_items=250, opener=urllib.request.urlopen):
         raise ValueError("batch exceeds max_items=%d" % max_items)
     results = []
     for index, item in enumerate(items):
-        if not isinstance(item, dict) or set(item) != {"repo", "ref", "tag"}:
+        if not isinstance(item, dict) or not {"repo", "ref"}.issubset(item) or set(item) - {"repo", "ref", "tag"}:
             results.append({"index": index, "verdict": "UNVERIFIED",
-                            "error": "each item must contain exactly repo, ref, tag"})
+                            "error": "each item must contain repo and ref; tag is optional"})
             continue
         try:
-            result = inspect(item["repo"], item["ref"], item["tag"], token, opener)
+            result = (inspect(item["repo"], item["ref"], item["tag"], token, opener)\n                      if item.get("tag") else inspect_commit_only(item["repo"], item["ref"], token, opener))
             results.append({"index": index, **result})
         except (ApiError, ValueError, TypeError) as exc:
             results.append({"index": index, "repo": item.get("repo"),
@@ -97,7 +113,7 @@ def inspect_many(items, token, *, max_items=250, opener=urllib.request.urlopen):
                             "verdict": "UNVERIFIED", "error": str(exc),
                             "read_only": True})
     counts = {name: sum(row["verdict"] == name for row in results)
-              for name in ("RESOLVED_AND_TAG_MATCH", "RESOLVED_BUT_TAG_MISMATCH", "UNVERIFIED")}
+              for name in ("RESOLVED_AND_TAG_MATCH", "RESOLVED_BUT_TAG_MISMATCH", "RESOLVED_COMMIT_NO_TAG", "UNVERIFIED")}
     return {"read_only": True, "checked": len(results), "counts": counts, "results": results}
 
 
