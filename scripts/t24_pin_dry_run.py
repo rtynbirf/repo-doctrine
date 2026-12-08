@@ -11,7 +11,7 @@ import urllib.request
 
 API = "https://api.github.com"
 HEX_PREFIX = re.compile(r"^[0-9a-fA-F]{7,40}$")
-TAG = re.compile(r"^v[0-9]+\\.[0-9]+\\.[0-9]+(?:[-+][0-9A-Za-z.-]+)?$")
+TAG = re.compile(r"^v[0-9]+\.[0-9]+\.[0-9]+(?:[-+][0-9A-Za-z.-]+)?$")
 
 
 class ApiError(Exception):
