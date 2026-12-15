@@ -3,6 +3,7 @@
 # Алгоритм: sha256, формат строки: <sha256>  <путь>, сортировка по пути (кодепоинтная).
 # Живые файлы (ведутся машинами, в заморозку не входят): MANIFEST_SHA256.txt, PULSE.md, mutations.yaml, demo-badge.md, revo_autopilot.py, revo_obhod.py, banner.png, dm/state.json, dm/ledger.jsonl
 cc9eb7488a56cbc98bfe7d0409892b653d59e0377730c736265193c0b0d71260  .dom/LEDGER.md
+66b844cbab83978b6286f6893f86e35e9b8edefb3136b87d3c310f9dc513bb34  .gitattributes
 22d2113a337eba5e67b5e05694698656eac83b9370c34f6662613f52f6c60d15  .github/CODEOWNERS
 12b7b1460aca2940ea1539142396070f65f5b64ebe4b2b5227d0ad18a5b8ca0d  .github/dependabot.yml
 9fa71547b732a410839ac013a8761c9198fbc22dc1a3bdd33134323ee4a3023a  .github/social-preview.png
@@ -11,7 +12,7 @@ cce9d589f30e6363a9a3364e82cfbddc024469bd23a06184683b80109222aaf4  .github/workfl
 199a0bb6f72a46a69f9e66f32a164ab56f4b197292b71558a56a02d87a21c452  .github/workflows/dom-avtomat.yml
 865782a392c230392ad6b2015accd5a217aa3a05f8973422bc215ef5304482ce  .github/workflows/guardian-tripwire.yml
 573d09349bd02b4901f7637829df500d94510024f1a28b8839d4ecd35e2156aa  .github/workflows/idempotency-gate.yml
-a493a75dd95219d4b7533a6340e7ce850925d113e0a0b5d39c101f75fa6fc94a  .github/workflows/inv-witness.yml
+cc1211c479d2f556a3f9b8b6d015c66a88c6910385f0679f34587b4ad24b23b8  .github/workflows/inv-witness.yml
 11a64ddbbeb9be3bf0c8335125fd3aee672dc97ea235dee0a3244267907fb453  .github/workflows/invariant-witness.yml
 2707f0fb62a4a5ea5116a5876adc1d26829935c02aa5e4c4c594e8fe0669fdad  .github/workflows/judge.yml
 d50b2c0cce35ab4d352b63d7af3158859f703437e7343007f49fd1c371c130da  .github/workflows/ledger-guard.yml
@@ -103,10 +104,10 @@ f7cba53c9a9d68b56a946b2e649673ef8d2f27c7aa6a2818cf2db2bc9d9babf7  agentic/README
 d4a345af6362ecc7e915611c42242f6e26491eac271cb78eaf46abcd9c51eabc  agentic/ЗАДАЧА-01-самосмотр-доктрины.md
 db218ee5aeb85ac14a6e2617fa65c104b1a15e389ab614aacf0234ab5591821b  agentic/ЗАДАЧА-02-мембрана-аккаунта.md
 6b46dcd725419beb15933933cc82250dae4a09abac60898b66fdf9efbcc91715  agentic/РОСТЕР-АККАУНТА.json
-4eefb06241ad13f99655d4a09e8d66975f1b0a45efd23521f773bbb12ad12c0e  automaton-state.json
+4aecf9eacc37002fe07092c43af82eb28ca1c98b83bd9c9e53e638c69d28cb3e  automaton-state.json
 b79b0334ace0e1a12879decfb11885c204fe72238d48cc2af5c59873b8aed9ed  dependabot.yml
 bd19dea72014ba1d4a55b611944b0a465e8b64954eaabeebff9b1b705b1c3a4c  forge-divider.svg
-c7afe9665e383cdeecbd447a0d3d21bb08c831a54ae748de1b38a2f126056fe9  hologram.json
+4d1b3c2524996da60fc257f9f58f784be5cd406620a74ecec5da916041e96821  hologram.json
 a0ba65c113038bd445fc4d389812ee73a4e1d5035c2120979c36c5026674cbd5  llms.txt
 95476319bf5e2c04edf9af855d795c9f461cb3607f37a289cbc7f9e761533ec3  noo-kernel.js
 58e3b5d297b68d8e76cd51fa2727b23974bcf31f559a4b2685299930ce0c8f35  noo-manifest.json
