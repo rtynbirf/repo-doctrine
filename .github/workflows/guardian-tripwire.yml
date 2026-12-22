@@ -27,6 +27,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Чек force-push в default-ветку
+        id: force_check
         env:
           FORCED: ${{ github.event.forced }}
           REF: ${{ github.ref }}
@@ -42,11 +43,13 @@ jobs:
           echo "история целая (forced=$FORCED, ref=$REF)"
 
       - name: Checkout (полная история)
+        id: checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
       - name: Скан пуша на секреты
+        id: secret_scan
         run: |
           BEFORE="${{ github.event.before }}"
           EMPTY_TREE="4b825dc642cb6eb9a060e54bf8d69288fbee4904"
@@ -74,12 +77,23 @@ jobs:
           echo "секретов в пуше не найдено"
 
       - name: ALARM — открыть issue
-        if: failure()
+        if: always() && (steps.force_check.outcome == 'failure' || steps.checkout.outcome == 'failure' || steps.secret_scan.outcome == 'failure')
         continue-on-error: true
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v7.1.0 # v9.0.0
+        env:
+          FORCE_CHECK_OUTCOME: ${{ steps.force_check.outcome }}
+          CHECKOUT_OUTCOME: ${{ steps.checkout.outcome }}
+          SECRET_SCAN_OUTCOME: ${{ steps.secret_scan.outcome }}
         with:
           script: |
-            const kind = '${{ github.event.forced }}' === 'true' ? 'FORCE-PUSH' : 'СЕКРЕТ В ПУШЕ';
+            const forced = '${{ github.event.forced }}' === 'true';
+            const forceCheck = process.env.FORCE_CHECK_OUTCOME || 'unknown';
+            const checkout = process.env.CHECKOUT_OUTCOME || 'unknown';
+            const scan = process.env.SECRET_SCAN_OUTCOME || 'unknown';
+            let kind = 'WORKFLOW FAILURE — INVESTIGATE';
+            if (forced) kind = 'FORCE-PUSH';
+            else if (checkout === 'failure') kind = 'CHECKOUT FAILED — SECRET SCAN NOT RUN';
+            else if (scan === 'failure') kind = 'SECRET SCAN FAILED';
             await github.rest.issues.create({
               owner: context.repo.owner,
               repo: context.repo.repo,
@@ -88,7 +102,10 @@ jobs:
                     '\nSHA: ' + context.sha +
                     '\nbefore: ' + (context.payload.before || '-') +
                     '\nВетка: ' + context.ref +
-                    '\n\nРазбор — по доктрине 05-аварийные-процедуры.md (§3). Журнал прогона: ' +
-                    context.serverUrl + '/' + context.repo.owner + '/' + context.repo.repo +
+                    '\nforce-check=' + forceCheck +
+                    '\ncheckout=' + checkout +
+                    '\nsecret-scan=' + scan +
+                    '\n\nВажно: сбой checkout означает, что secret scan НЕ выполнялся. Это не доказательство утечки. Сбой сканера также не равен обнаруженному секрету; требуется ручная проверка лога.' +
+                    '\n\nЖурнал прогона: ' + context.serverUrl + '/' + context.repo.owner + '/' + context.repo.repo +
                     '/actions/runs/' + context.runId
             });
