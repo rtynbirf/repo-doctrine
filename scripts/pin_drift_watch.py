@@ -112,6 +112,14 @@ def list_repos(owner, token):
 
 def check_ref(repo_full, ref, tag, token, cache):
     """Вердикт по паре (repo, ref): канон / левый / несоответствие / не-канон."""
+    # 2026-12-31, снятие слепоты №2: путь экшена может нести подпуть
+    # (github/codeql-action/init, rtynbirf/x/.github/workflows/w.yml,
+    # Platane/snk/svg-only) — сверять надо РЕПОЗИТОРИЙ (owner/repo, первые два
+    # сегмента). До фикса запрос уходил в /repos/<путь-с-подпутём>/commits/{sha}
+    # = вечный 404 → весь класс ЖИВЫХ пинов клеймился «ПЕРЕПРОВЕРИТЬ (HTTP 404)»
+    # (~200 ложных строк в каждом прогоне серии #70…#101). SHA 915412ff23e8 /
+    # 536ab0cf61cd / 819595899d1c и др. — настоящие комметы codeql-action.
+    repo_full = "/".join(repo_full.split("/")[:2])
     key = (repo_full, ref, tag or "")
     if key in cache:
         return cache[key]
