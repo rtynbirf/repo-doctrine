@@ -1,0 +1,231 @@
+# КОМПЕНСИРУЮЩИЙ КОНТРОЛЬ тест-контура rtynbirf/markitdown — markitdown#6 (2026-12-31).
+#
+# Зачем: платформа приостановила Actions на публичном форке markitdown fork-level
+# флагом «Actions has been disabled for this repository» (HTTP 422 на любой запуск:
+# workflow_dispatch / push / pull_request — при формально enabled:true в REST API,
+# повторная проба 2026-12-31). Флаг невидим в API и не снимается программно —
+# известный пробел платформы: community discussions #209968 / #210951 / #214132 /
+# #214201. Родной tests.yml (state active; последние зелёные раны 42664140407 и
+# 42639830138 от 2026-11-09) мёртв, хотя 112 тест-файлов в main живы и packages/
+# с тех пор не менялись.
+#
+# Принцип: штатный паттерн аккаунта — «компенсирующий контроль бесплатного плана»
+# (guardian-tripwire; доктрина repo-doctrine, глава 02 «Ветки и защита», раздел
+# «Компенсирующий контроль»): «не предотвратил — поднимай тревогу». Пока родной
+# Actions форка приостановлен, этот workflow в ДОМЕ (repo-doctrine, Actions живы)
+# гоняет ТЕ ЖЕ шаги/матрицу/команды против main форка.
+# Честная граница: это НЕ родной CI форка и не его замена — внешний компенсирующий
+# прогон; зелёный здесь не отменяет кнопку re-enable родного контура (только владелец).
+#
+# Верность оригиналу: матрица/шаги/команды скопированы 1:1 из
+# rtynbirf/markitdown/.github/workflows/tests.yml (jobs tests / ocr-tests /
+# mcp-tests; ubuntu-latest × python 3.10–3.14 + windows-latest 3.12 +
+# windows-11-vs2026-arm 3.12; локальный composite
+# ./.github/actions/build-arm-cryptography резолвится в чекауте форка;
+# PIP/UV_CONSTRAINT → .github/constraints.txt чекаута форка).
+#
+# fail-closed: падение тестов = красный ран + тревога ОДНАЖДЫ (label
+# alarm:markitdown-cc: при открытом клейме — только доп-комментарий, дубли не
+# создаём; зелёный такт разряжает тревогу — паттерн A-HUSH, как у
+# wave6-t17-manifest-freshness).
+#
+# Крон: воскресенье 06:50 UTC — воскресенье свободно от недельных соседей
+# (пн-кластер 05:30–06:55: revo-obhod / revomat / inv-witness / scorecard /
+# self-audit / agentic-pilot / wf-lint / codeql / dom-avtomat; ср 05:45 pentad;
+# сб 05:50 pin-drift-watch; суточные revomat 05:48 / door-lint 06:10 / judge
+# 06:37 — этому слоту 13 минут зазора до ближайшего).
+
+name: markitdown-verify
+
+on:
+  schedule:
+    - cron: "50 6 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: markitdown-verify
+  cancel-in-progress: false
+
+env:
+  # Preserve Unicode in captured CLI output on Windows.
+  PYTHONUTF8: "1"
+  PIP_CONSTRAINT: ${{ github.workspace }}/.github/constraints.txt
+  UV_CONSTRAINT: ${{ github.workspace }}/.github/constraints.txt
+
+jobs:
+  tests:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]
+        include:
+          - os: windows-latest
+            python-version: "3.12"
+          - os: windows-11-vs2026-arm
+            python-version: "3.12"
+
+    steps:
+      # checkout форка markitdown (родной контур приостановлен платформой — см. шапку)
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: rtynbirf/markitdown
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Build native Cryptography wheel
+        if: runner.os == 'Windows' && runner.arch == 'ARM64'
+        uses: ./.github/actions/build-arm-cryptography
+
+      - name: Install media tools
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libimage-exiftool-perl ffmpeg
+          exiftool -ver
+          ffmpeg -version
+          ffprobe -version
+
+      - name: Install Hatch
+        run: pipx install hatch
+      - name: Run tests
+        working-directory: packages/markitdown
+        run: hatch test --python "${{ matrix.python-version }}"
+
+  ocr-tests:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]
+        include:
+          - os: windows-latest
+            python-version: "3.12"
+          - os: windows-11-vs2026-arm
+            python-version: "3.12"
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: rtynbirf/markitdown
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Build native Cryptography wheel
+        if: runner.os == 'Windows' && runner.arch == 'ARM64'
+        uses: ./.github/actions/build-arm-cryptography
+
+      # Install markitdown from the local checkout rather than PyPI, so the
+      # plugin is tested against the sibling package it ships alongside.
+      - name: Install packages
+        run: pip install ./packages/markitdown ./packages/markitdown-ocr pytest
+
+      - name: Run tests
+        working-directory: packages/markitdown-ocr
+        run: pytest
+
+  mcp-tests:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]
+        include:
+          - os: windows-latest
+            python-version: "3.12"
+          - os: windows-11-vs2026-arm
+            python-version: "3.12"
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: rtynbirf/markitdown
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Build native Cryptography wheel
+        if: runner.os == 'Windows' && runner.arch == 'ARM64'
+        uses: ./.github/actions/build-arm-cryptography
+
+      - name: Install packages
+        run: pip install "./packages/markitdown[all]" ./packages/markitdown-mcp pytest
+
+      - name: Run tests
+        working-directory: packages/markitdown-mcp
+        run: pytest
+
+  # Тревога однажды: при красном такте открыть issue с label alarm:markitdown-cc
+  # ровно одну; при уже открытой — доп-комментарий (дубли не создаём).
+  alarm:
+    name: "тревога однажды (alarm:markitdown-cc)"
+    needs: [tests, ocr-tests, mcp-tests]
+    if: failure()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      issues: write
+    steps:
+      - name: Открыть/обновить тревогу по красному такту
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+          SERVER_URL: ${{ github.server_url }}
+          LABEL: alarm:markitdown-cc
+        run: |
+          gh label create "$LABEL" -R "$REPO" --color b60205 \
+            --description "компенсирующий тест-контур markitdown (markitdown#6): тесты форка падают" \
+            --force 2>/dev/null || true
+          open=$(gh issue list -R "$REPO" --state open --label "$LABEL" --json number -q 'length')
+          body="Компенсирующий тест-контур markitdown (repo-doctrine → markitdown#6) — КРАСНЫЙ такт: run $RUN_ID ($SERVER_URL/$REPO/actions/runs/$RUN_ID). Тесты rtynbirf/markitdown@main упали (матрица/команды как в родном tests.yml). Родной Actions форка приостановлен платформой — этот контур внешний компенсирующий; вердикт — в run."
+          if [ "$open" -eq 0 ]; then
+            gh issue create -R "$REPO" \
+              -t "ALARM: тесты markitdown падают (компенсирующий контур)" \
+              -b "$body" -l "$LABEL"
+          else
+            n=$(gh issue list -R "$REPO" --state open --label "$LABEL" --json number -q '.[0].number')
+            gh issue comment "$n" -R "$REPO" -b "$body"
+            echo "тревога уже открыта (#$n) — добавлен комментарий, дублей нет"
+          fi
+
+  # Разряжение (зелёный такт — страж молчит и снова вооружён; паттерн A-HUSH).
+  disarm:
+    name: "разряжение тревоги при зелёном такте"
+    needs: [tests, ocr-tests, mcp-tests]
+    if: success()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      issues: write
+    steps:
+      - name: Закрыть тревогу при зелёном прогоне
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+          LABEL: alarm:markitdown-cc
+        run: |
+          gh issue list -R "$REPO" --state open --label "$LABEL" --json number -q '.[].number' \
+            | while read -r n; do
+                [ -n "$n" ] && gh issue close "$n" -R "$REPO" \
+                  -c "зелёный такт run $RUN_ID — компенсирующий контур зелёный, тревога разряжена"
+              done
+          echo "разряждение завершено (открытых тревог: $(gh issue list -R "$REPO" --state open --label "$LABEL" --json number -q 'length'))"
